@@ -1,8 +1,797 @@
 <!DOCTYPE html>
-<html> 
-    <head>
-        <body>
-        <a href="sobre.html">ir para pagina sobre </a>
-        </body>
-    </head>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pixel Forge — Crie Seus Mundos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #07080f;
+      --bg2: #0d0f1e;
+      --neon-cyan: #00f5ff;
+      --neon-pink: #ff2d78;
+      --neon-yellow: #ffe600;
+      --neon-green: #39ff14;
+      --card-bg: rgba(255,255,255,0.03);
+      --border: rgba(0,245,255,0.18);
+      --text: #e8eaf6;
+      --muted: #7880a8;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-head: 'Orbitron', sans-serif;
+      --font-body: 'Rajdhani', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed; width: 14px; height: 14px;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 50%; pointer-events: none;
+      transform: translate(-50%,-50%);
+      z-index: 9999; transition: transform .1s, background .2s;
+      mix-blend-mode: screen;
+    }
+    #cursor.clicked { transform: translate(-50%,-50%) scale(2.5); background: var(--neon-cyan); }
+
+    /* Scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none; z-index: 9000;
+    }
+
+    /* Grid background */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 6%;
+      background: linear-gradient(to bottom, rgba(7,8,15,.96), transparent);
+      border-bottom: 1px solid rgba(0,245,255,0.08);
+    }
+    .logo {
+      font-family: var(--font-pixel);
+      font-size: .72rem; color: var(--neon-cyan);
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px var(--neon-cyan), 0 0 30px rgba(0,245,255,.4);
+    }
+    .logo span { color: var(--neon-pink); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-head); font-size: .72rem; font-weight: 700;
+      color: var(--muted); text-decoration: none; letter-spacing: 2px;
+      transition: color .2s, text-shadow .2s;
+    }
+    .nav-links a:hover { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+    .nav-cta {
+      font-family: var(--font-head); font-size: .7rem; font-weight: 700;
+      padding: 10px 24px; border: 2px solid var(--neon-pink);
+      color: var(--neon-pink); text-decoration: none; letter-spacing: 2px;
+      transition: all .2s; clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    }
+    .nav-cta:hover { background: var(--neon-pink); color: #07080f; box-shadow: 0 0 20px var(--neon-pink); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 6% 60px; overflow: hidden;
+      z-index: 1;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-tag {
+      font-family: var(--font-pixel); font-size: .5rem;
+      color: var(--neon-yellow); letter-spacing: 4px;
+      border: 1px solid rgba(255,230,0,.3); display: inline-block;
+      padding: 8px 18px; margin-bottom: 32px;
+      animation: blink-border 2s infinite;
+    }
+    @keyframes blink-border {
+      0%,100%{border-color:rgba(255,230,0,.3)} 50%{border-color:rgba(255,230,0,.9)}
+    }
+    .hero-title {
+      font-family: var(--font-pixel); font-size: clamp(1.5rem, 4vw, 3.4rem);
+      line-height: 1.7; color: #fff;
+      text-shadow: 0 0 20px rgba(0,245,255,.5);
+      margin-bottom: 10px;
+    }
+    .hero-title .line2 { color: var(--neon-cyan); display: block; }
+    .hero-title .line3 { color: var(--neon-pink); display: block; }
+    .hero-sub {
+      font-family: var(--font-body); font-size: 1.25rem; font-weight: 300;
+      color: var(--muted); max-width: 560px; margin: 28px auto 48px;
+      letter-spacing: 1px; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: var(--font-head); font-size: .8rem; font-weight: 900;
+      letter-spacing: 3px; padding: 18px 42px;
+      background: var(--neon-cyan); color: #07080f; text-decoration: none;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: all .25s; position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%);
+      transform: translateX(-100%); transition: transform .4s;
+    }
+    .btn-primary:hover::after { transform: translateX(100%); }
+    .btn-primary:hover { box-shadow: 0 0 30px var(--neon-cyan); }
+    .btn-secondary {
+      font-family: var(--font-head); font-size: .8rem; font-weight: 700;
+      letter-spacing: 3px; padding: 16px 40px;
+      border: 2px solid rgba(0,245,255,.4); color: var(--neon-cyan);
+      text-decoration: none; transition: all .25s;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    }
+    .btn-secondary:hover { border-color: var(--neon-cyan); box-shadow: 0 0 20px rgba(0,245,255,.3); }
+
+    /* Floating pixels */
+    .pixel-field { position: absolute; inset: 0; pointer-events: none; }
+    .pixel {
+      position: absolute; border-radius: 2px;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: .8; }
+      90%  { opacity: .6; }
+      100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Glitch */
+    .glitch { position: relative; display: inline-block; }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    }
+    .glitch::before {
+      color: var(--neon-pink); clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+      animation: glitch1 3s infinite; opacity: .7;
+    }
+    .glitch::after {
+      color: var(--neon-cyan); clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      animation: glitch2 3s infinite; opacity: .7;
+    }
+    @keyframes glitch1 {
+      0%,85%,100%{transform:translate(0)} 87%{transform:translate(-3px,1px)} 89%{transform:translate(3px,-1px)} 91%{transform:translate(0)}
+    }
+    @keyframes glitch2 {
+      0%,85%,100%{transform:translate(0)} 86%{transform:translate(2px,-2px)} 90%{transform:translate(-2px,2px)} 92%{transform:translate(0)}
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      position: relative; z-index: 1;
+      background: linear-gradient(90deg, rgba(0,245,255,.08), rgba(255,45,120,.08));
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 28px 6%; display: flex; justify-content: center; gap: 80px; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--font-head); font-size: 2.4rem; font-weight: 900;
+      color: var(--neon-cyan); display: block;
+      text-shadow: 0 0 14px rgba(0,245,255,.6);
+    }
+    .stat-label {
+      font-family: var(--font-body); font-size: .85rem; font-weight: 600;
+      color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
+    }
+
+    /* ─── SECTIONS ─── */
+    section { position: relative; z-index: 1; padding: 100px 6%; }
+    .section-tag {
+      font-family: var(--font-pixel); font-size: .45rem;
+      color: var(--neon-pink); letter-spacing: 4px;
+      display: block; margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.8rem);
+      font-weight: 900; letter-spacing: 2px; line-height: 1.2; margin-bottom: 18px;
+    }
+    .section-sub {
+      font-family: var(--font-body); font-size: 1.1rem;
+      color: var(--muted); max-width: 560px; line-height: 1.7;
+    }
+
+    /* ─── COURSES ─── */
+    #cursos { background: var(--bg2); }
+    .courses-header { text-align: center; margin-bottom: 64px; }
+    .courses-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px; max-width: 1200px; margin: 0 auto;
+    }
+    .course-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      padding: 36px 32px; position: relative; overflow: hidden;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+    .course-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-accent, var(--neon-cyan)), transparent);
+      transform: scaleX(0); transition: transform .4s;
+    }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .course-card:hover { border-color: var(--card-accent, var(--neon-cyan)); }
+    .course-card:hover::before { transform: scaleX(1); }
+    .course-card:nth-child(1) { --card-accent: var(--neon-cyan); }
+    .course-card:nth-child(2) { --card-accent: var(--neon-pink); }
+    .course-card:nth-child(3) { --card-accent: var(--neon-yellow); }
+    .course-card:nth-child(4) { --card-accent: var(--neon-green); }
+    .course-card:nth-child(5) { --card-accent: var(--neon-cyan); }
+    .course-card:nth-child(6) { --card-accent: var(--neon-pink); }
+    .course-icon {
+      font-size: 2.6rem; margin-bottom: 22px; display: block;
+      filter: drop-shadow(0 0 10px var(--card-accent, var(--neon-cyan)));
+    }
+    .course-level {
+      font-family: var(--font-pixel); font-size: .38rem;
+      color: var(--card-accent, var(--neon-cyan)); letter-spacing: 3px;
+      margin-bottom: 12px; display: block;
+    }
+    .course-title {
+      font-family: var(--font-head); font-size: 1.2rem; font-weight: 700;
+      letter-spacing: 1px; margin-bottom: 14px;
+    }
+    .course-desc {
+      font-family: var(--font-body); font-size: .95rem;
+      color: var(--muted); line-height: 1.6; margin-bottom: 28px;
+    }
+    .course-meta {
+      display: flex; gap: 20px; font-family: var(--font-body);
+      font-size: .85rem; color: var(--muted); margin-bottom: 24px;
+    }
+    .course-price {
+      font-family: var(--font-head); font-size: 1.6rem; font-weight: 900;
+      color: var(--card-accent, var(--neon-cyan));
+    }
+    .course-price small {
+      font-size: .75rem; color: var(--muted); font-weight: 400; display: block;
+      font-family: var(--font-body);
+    }
+    .btn-card {
+      display: block; width: 100%; text-align: center;
+      font-family: var(--font-head); font-size: .7rem; font-weight: 700;
+      letter-spacing: 2px; padding: 12px;
+      border: 2px solid var(--card-accent, var(--neon-cyan));
+      color: var(--card-accent, var(--neon-cyan)); text-decoration: none;
+      transition: all .2s; clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+    }
+    .btn-card:hover {
+      background: var(--card-accent, var(--neon-cyan)); color: #07080f;
+      box-shadow: 0 0 18px var(--card-accent, var(--neon-cyan));
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    #como-funciona { background: var(--bg); }
+    .steps-container { display: flex; flex-direction: column; gap: 0; max-width: 900px; margin: 60px auto 0; }
+    .step {
+      display: flex; gap: 48px; align-items: flex-start; padding: 40px 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      opacity: 0; transform: translateX(-30px); transition: all .6s;
+    }
+    .step.visible { opacity: 1; transform: translateX(0); }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      font-family: var(--font-pixel); font-size: 1.4rem; color: var(--neon-cyan);
+      text-shadow: 0 0 20px var(--neon-cyan); min-width: 60px;
+      opacity: .3;
+    }
+    .step-content h3 {
+      font-family: var(--font-head); font-size: 1.3rem; font-weight: 700;
+      letter-spacing: 1px; margin-bottom: 10px;
+    }
+    .step-content p { font-size: 1rem; color: var(--muted); line-height: 1.7; }
+
+    /* ─── TESTIMONIALS ─── */
+    #depoimentos { background: var(--bg2); overflow: hidden; }
+    .testimonials-wrap { max-width: 1100px; margin: 60px auto 0; }
+    .testimonials-track { display: flex; gap: 28px; animation: scroll-track 30s linear infinite; width: max-content; }
+    .testimonials-track:hover { animation-play-state: paused; }
+    @keyframes scroll-track {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .tcard {
+      background: var(--card-bg); border: 1px solid var(--border);
+      padding: 32px; width: 340px; flex-shrink: 0;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .tcard-stars { color: var(--neon-yellow); font-size: 1rem; margin-bottom: 16px; letter-spacing: 3px; }
+    .tcard-text { font-size: .98rem; color: var(--text); line-height: 1.7; margin-bottom: 22px; }
+    .tcard-author { display: flex; align-items: center; gap: 14px; }
+    .tcard-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-weight: 900; font-size: 1rem;
+      color: #07080f;
+    }
+    .tcard-name { font-family: var(--font-head); font-size: .85rem; font-weight: 700; }
+    .tcard-role { font-size: .8rem; color: var(--muted); }
+
+    /* ─── CTA FINAL ─── */
+    #cta {
+      background: var(--bg);
+      text-align: center; padding: 120px 6%;
+      position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      width: 800px; height: 800px;
+      transform: translate(-50%,-50%);
+      background: radial-gradient(ellipse, rgba(0,245,255,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: var(--font-pixel); font-size: clamp(.9rem, 2vw, 1.6rem);
+      line-height: 2.2; margin-bottom: 32px;
+    }
+    .cta-title span { color: var(--neon-yellow); }
+    .cta-sub { font-size: 1.1rem; color: var(--muted); margin-bottom: 48px; }
+    .cta-form {
+      display: flex; gap: 0; max-width: 480px; margin: 0 auto;
+    }
+    .cta-form input {
+      flex: 1; padding: 16px 22px;
+      background: rgba(255,255,255,.04); border: 2px solid var(--border);
+      border-right: none; color: var(--text);
+      font-family: var(--font-body); font-size: 1rem; outline: none;
+      clip-path: polygon(10px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 10px);
+    }
+    .cta-form input:focus { border-color: var(--neon-cyan); }
+    .cta-form button {
+      padding: 16px 28px; background: var(--neon-cyan);
+      border: none; font-family: var(--font-head); font-size: .75rem;
+      font-weight: 900; letter-spacing: 2px; cursor: pointer;
+      transition: all .2s;
+      clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 10px, 100% 100%, 10px 100%, 0% calc(100% - 10px));
+    }
+    .cta-form button:hover { box-shadow: 0 0 24px var(--neon-cyan); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      padding: 60px 6% 32px; position: relative; z-index: 1;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand .logo { font-size: .6rem; display: block; margin-bottom: 16px; }
+    .footer-brand p { font-size: .95rem; color: var(--muted); line-height: 1.7; }
+    .footer-col h4 {
+      font-family: var(--font-head); font-size: .75rem; font-weight: 700;
+      letter-spacing: 3px; color: var(--neon-cyan); margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul a { font-size: .9rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .footer-col ul a:hover { color: var(--text); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding-top: 24px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: .85rem; color: var(--muted); }
+    .footer-social { display: flex; gap: 14px; }
+    .footer-social a {
+      width: 36px; height: 36px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 1rem; transition: all .2s;
+      color: var(--muted);
+    }
+    .footer-social a:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0,245,255,.3); }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: all .7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .step { flex-direction: column; gap: 16px; }
+      .stats-bar { gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">PIXEL<span>FORGE</span></div>
+  <ul class="nav-links">
+    <li><a href="#cursos">CURSOS</a></li>
+    <li><a href="#como-funciona">COMO FUNCIONA</a></li>
+    <li><a href="#depoimentos">ALUNOS</a></li>
+    <li><a href="#cta">CONTATO</a></li>
+  </ul>
+  <a href="#cursos" class="nav-cta">COMEÇAR AGORA</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="pixel-field" id="pixelField"></div>
+  <div class="hero-content">
+    <div class="hero-tag">▶ NOVA TEMPORADA 2025</div>
+    <h1 class="hero-title">
+      <span class="glitch" data-text="FORGE YOUR">FORGE YOUR</span>
+      <span class="line2">GAME UNIVERSE</span>
+      <span class="line3">FROM ZERO</span>
+    </h1>
+    <p class="hero-sub">
+      Da ideia ao lançamento. Aprenda a criar jogos incríveis com os melhores professores da indústria.
+    </p>
+    <div class="hero-btns">
+      <a href="#cursos" class="btn-primary">VER CURSOS</a>
+      <a href="#como-funciona" class="btn-secondary">COMO FUNCIONA</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-num" data-target="12400">0</span>
+    <span class="stat-label">Alunos Ativos</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" data-target="38">0</span>
+    <span class="stat-label">Cursos</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" data-target="97">0</span>
+    <span class="stat-label">% Aprovação</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" data-target="520">0</span>
+    <span class="stat-label">Jogos Publicados</span>
+  </div>
+</div>
+
+<!-- COURSES -->
+<section id="cursos">
+  <div class="courses-header reveal">
+    <span class="section-tag">// SELECT YOUR PATH</span>
+    <h2 class="section-title">ESCOLHA SEU CURSO</h2>
+    <p class="section-sub">Do pixel ao polígono. Do código à publicação. Cada trilha leva você a um nível diferente do game dev.</p>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card reveal">
+      <span class="course-icon">🎮</span>
+      <span class="course-level">// INICIANTE</span>
+      <h3 class="course-title">Game Dev do Zero</h3>
+      <p class="course-desc">Crie seus primeiros jogos do zero usando Unity e C#. Sem pré-requisitos — só vontade de aprender.</p>
+      <div class="course-meta">
+        <span>⏱ 40h</span>
+        <span>📦 12 módulos</span>
+        <span>⭐ 4.9</span>
+      </div>
+      <div class="course-price">R$ 97<small>/mês ou R$397 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-icon">⚡</span>
+      <span class="course-level">// INTERMEDIÁRIO</span>
+      <h3 class="course-title">Unreal Engine 5 Hardcore</h3>
+      <p class="course-desc">Visuais AAA com Lumen, Nanite e Blueprints avançados. Crie mundos que impressionam.</p>
+      <div class="course-meta">
+        <span>⏱ 80h</span>
+        <span>📦 20 módulos</span>
+        <span>⭐ 4.8</span>
+      </div>
+      <div class="course-price">R$ 147<small>/mês ou R$597 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-icon">🕹️</span>
+      <span class="course-level">// INICIANTE</span>
+      <h3 class="course-title">Pixel Art & Godot</h3>
+      <p class="course-desc">Indie game completo com arte pixel e Godot 4. Do concept art ao arquivo final publicado.</p>
+      <div class="course-meta">
+        <span>⏱ 55h</span>
+        <span>📦 15 módulos</span>
+        <span>⭐ 5.0</span>
+      </div>
+      <div class="course-price">R$ 97<small>/mês ou R$347 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-icon">🌐</span>
+      <span class="course-level">// INTERMEDIÁRIO</span>
+      <h3 class="course-title">Web Games com JS</h3>
+      <p class="course-desc">Canvas, WebGL e Three.js para criar jogos que rodam direto no navegador. Sem instalação.</p>
+      <div class="course-meta">
+        <span>⏱ 50h</span>
+        <span>📦 14 módulos</span>
+        <span>⭐ 4.7</span>
+      </div>
+      <div class="course-price">R$ 97<small>/mês ou R$397 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-icon">🤖</span>
+      <span class="course-level">// AVANÇADO</span>
+      <h3 class="course-title">IA nos Games</h3>
+      <p class="course-desc">Machine learning, NPCs inteligentes e procedural generation. O futuro dos games começa aqui.</p>
+      <div class="course-meta">
+        <span>⏱ 65h</span>
+        <span>📦 18 módulos</span>
+        <span>⭐ 4.9</span>
+      </div>
+      <div class="course-price">R$ 197<small>/mês ou R$797 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-icon">📱</span>
+      <span class="course-level">// INTERMEDIÁRIO</span>
+      <h3 class="course-title">Mobile Game Dev</h3>
+      <p class="course-desc">Publique no Google Play e App Store. Monetização, ads e como fazer seu jogo virar renda.</p>
+      <div class="course-meta">
+        <span>⏱ 45h</span>
+        <span>📦 13 módulos</span>
+        <span>⭐ 4.8</span>
+      </div>
+      <div class="course-price">R$ 127<small>/mês ou R$497 à vista</small></div>
+      <br>
+      <a href="#" class="btn-card">ACESSAR CURSO</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="como-funciona">
+  <div style="max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;">
+    <div>
+      <span class="section-tag">// BOOT SEQUENCE</span>
+      <h2 class="section-title">COMO FUNCIONA</h2>
+      <p class="section-sub">Um processo simples e eficiente para você sair do zero e lançar seu primeiro jogo em tempo recorde.</p>
+    </div>
+    <div class="steps-container">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>ESCOLHA SUA TRILHA</h3>
+          <p>Selecione o curso ideal para seu nível e objetivo. Temos caminhos para quem está começando ou já tem experiência.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>APRENDA NA PRÁTICA</h3>
+          <p>Cada aula é 70% hands-on. Você codifica, cria assets e constrói partes reais de um jogo funcional.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>RECEBA FEEDBACK</h3>
+          <p>Mentores especialistas revisam seu projeto e dão feedback personalizado toda semana nas lives.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h3>PUBLIQUE SEU JOGO</h3>
+          <p>No final, você tem um jogo real publicado em loja pública. Portfólio sólido que abre portas na indústria.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="depoimentos">
+  <div class="courses-header reveal" style="text-align:center;margin-bottom:0">
+    <span class="section-tag">// PLAYER REVIEWS</span>
+    <h2 class="section-title">O QUE NOSSOS ALUNOS DIZEM</h2>
+  </div>
+  <div class="testimonials-wrap">
+    <div class="testimonials-track" id="track"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <span class="section-tag" style="display:block;text-align:center">// PRESS START</span>
+  <h2 class="cta-title">
+    SEU PRÓXIMO NÍVEL<br>
+    <span>COMEÇA HOJE.</span>
+  </h2>
+  <p class="cta-sub">Receba acesso antecipado à nova temporada e ganhe 20% de desconto.</p>
+  <div class="cta-form">
+    <input type="email" placeholder="SEU E-MAIL" />
+    <button onclick="handleSubscribe(this)">ENTRAR</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">PIXEL<span>FORGE</span></span>
+      <p>A escola de desenvolvimento de games mais completa do Brasil. Transformamos jogadores em criadores.</p>
+    </div>
+    <div class="footer-col">
+      <h4>CURSOS</h4>
+      <ul>
+        <li><a href="#">Unity & C#</a></li>
+        <li><a href="#">Unreal Engine 5</a></li>
+        <li><a href="#">Godot & Pixel Art</a></li>
+        <li><a href="#">Web Games</a></li>
+        <li><a href="#">IA nos Games</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>EMPRESA</h4>
+      <ul>
+        <li><a href="#">Sobre nós</a></li>
+        <li><a href="#">Professores</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Carreiras</a></li>
+        <li><a href="#">Imprensa</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>SUPORTE</h4>
+      <ul>
+        <li><a href="#">Central de Ajuda</a></li>
+        <li><a href="#">Comunidade Discord</a></li>
+        <li><a href="#">Termos de Uso</a></li>
+        <li><a href="#">Privacidade</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Pixel Forge — Todos os direitos reservados. Projeto escolar fictício.</p>
+    <div class="footer-social">
+      <a href="#">𝕏</a>
+      <a href="#">in</a>
+      <a href="#">▶</a>
+      <a href="#">ig</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── Cursor ───
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.addEventListener('mousedown', () => cursor.classList.add('clicked'));
+  document.addEventListener('mouseup', () => cursor.classList.remove('clicked'));
+
+  // ─── Pixel field ───
+  const colors = ['#00f5ff','#ff2d78','#ffe600','#39ff14'];
+  const field = document.getElementById('pixelField');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'pixel';
+    const size = Math.random() * 6 + 2;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      bottom:-10px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      opacity:${Math.random()*.7+.1};
+      animation-duration:${Math.random()*12+6}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    field.appendChild(p);
+  }
+
+  // ─── Counter animation ───
+  const counters = document.querySelectorAll('.stat-num[data-target]');
+  const observed = new Set();
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !observed.has(entry.target)) {
+        observed.add(entry.target);
+        const target = +entry.target.dataset.target;
+        const dur = 1800;
+        const start = performance.now();
+        const update = now => {
+          const t = Math.min((now - start) / dur, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          entry.target.textContent = Math.floor(ease * target).toLocaleString('pt-BR') + (target === 97 ? '%' : '+');
+          if (t < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+      }
+    });
+  }, { threshold: .5 });
+  counters.forEach(c => obs.observe(c));
+
+  // ─── Scroll reveal ───
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: .12 });
+  document.querySelectorAll('.reveal, .step').forEach(el => revealObs.observe(el));
+
+  // ─── Testimonials ───
+  const testimonialsData = [
+    { name: 'Lucas Mendes', role: 'Unity Dev @ Aquiris', stars: 5, text: 'Comecei sem saber nada de programação. Em 6 meses estava com meu jogo na Steam. O suporte da comunidade é incrível!' },
+    { name: 'Ana Souza', role: 'Indie Dev', stars: 5, text: 'O curso de Pixel Art + Godot é simplesmente perfeito. Aprendi a criar assets e codar ao mesmo tempo. Já tenho 3 jogos publicados.' },
+    { name: 'Rodrigo Lima', role: 'Game Designer Jr', stars: 5, text: 'Os mentores são profissionais da indústria de verdade. O feedback que recebi transformou meu projeto completamente.' },
+    { name: 'Camila Torres', role: 'Estudante de CC', stars: 5, text: 'Melhor investimento que fiz na vida. Consegui estágio em estúdio logo após concluir o curso de Unreal Engine.' },
+    { name: 'Felipe Nunes', role: 'Web Dev → Game Dev', stars: 5, text: 'Saí do React pro Three.js com o curso de Web Games. A transição foi suave e o conteúdo é extremamente prático.' },
+    { name: 'Julia Moraes', role: 'Designer de Games', stars: 5, text: 'A Pixel Forge tem a melhor comunidade de game devs que já participei. Muito além de cursos — é uma rede de apoio real.' },
+  ];
+
+  const doubled = [...testimonialsData, ...testimonialsData];
+  const track = document.getElementById('track');
+  doubled.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tcard';
+    card.innerHTML = `
+      <div class="tcard-stars">${'★'.repeat(t.stars)}</div>
+      <p class="tcard-text">"${t.text}"</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar">${t.name[0]}</div>
+        <div>
+          <div class="tcard-name">${t.name}</div>
+          <div class="tcard-role">${t.role}</div>
+        </div>
+      </div>
+    `;
+    track.appendChild(card);
+  });
+
+  // ─── CTA form ───
+  function handleSubscribe(btn) {
+    const input = btn.previousElementSibling;
+    if (!input.value.includes('@')) {
+      input.style.borderColor = '#ff2d78';
+      input.placeholder = 'E-MAIL INVÁLIDO';
+      setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'SEU E-MAIL'; }, 2000);
+      return;
+    }
+    btn.textContent = 'ENVIADO ✓';
+    btn.style.background = '#39ff14';
+    input.value = '';
+    input.placeholder = 'OBRIGADO! CONFIRA SEU E-MAIL';
+    setTimeout(() => {
+      btn.textContent = 'ENTRAR';
+      btn.style.background = '';
+      input.placeholder = 'SEU E-MAIL';
+    }, 3500);
+  }
+</script>
+</body>
 </html>
